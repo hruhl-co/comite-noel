@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comité de Noël</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: chic, pince-sans-rire, rapport annuel d'un comité de Noël familial
+   IDEA: le rapport d'activité d'une maison de champagne, appliqué aux envies de la famille
+   PICTURE: une rangée de cadeaux scellés, un par hotte déposée, qui s'ouvrent à la révélation
+   COLOUR and TYPE: crème, encre, rouge laque, or mat ; Fraunces, Inter, Plex Mono pour les chiffres
+   LAYOUT: une colonne calme, hottes côte à côte au-dessus de 720px */
+:root{color-scheme:light dark;--bg:light-dark(#F4EFE6,#15110F);--card:light-dark(#FBF8F2,#1E1916);--ink:light-dark(#1A1A1A,#F1EADF);--mute:light-dark(#6B645B,#A99F92);--red:light-dark(#8A1C1C,#D65A52);--gold:light-dark(#9C7C45,#CDB07A);--line:light-dark(#DDD4C6,#3A322C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1040px;margin:0 auto}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}.mute{color:var(--mute)}.small{font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:hover{border-color:var(--gold)}button.pri{background:var(--red);border-color:var(--red);color:#FBF8F2}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 12px;width:100%}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero h1{font-size:clamp(34px,6vw,52px)}.hero h1 i{color:var(--red)}
+.lede{max-width:60ch;margin:14px 0 0;font-size:17px}
+.gifts{display:flex;flex-wrap:wrap;gap:18px;margin-top:28px}
+.g{width:84px;text-align:center}.g svg{width:84px;height:84px;display:block;transition:transform .3s}
+.g:hover svg{transform:rotate(-4deg)}.g p{margin:6px 0 0;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.status{margin-top:20px;font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+<header class="band hero"><div class="wrap">
+  <h1>Comité de Noël, <i>édition concertée</i></h1>
+  <p class="lede">Chacun dépose ses envies en secret. Le Père Noël consolide. Deux jours où tout le monde trouve son compte, sans négociation à table.</p>
+  <div class="gifts" id="gifts" aria-label="Hottes déposées"></div>
+  <p class="status mono" id="status"></p>
+</div></header>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+.step{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{min-height:38px;padding:0 12px;border-radius:999px;font-size:14px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:18px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0}.add input{grid-column:1/-1}.add button{grid-column:1/-1}
+.list{list-style:none;padding:0;margin:0}.list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list li span{flex:1}.x{min-height:36px;padding:0 10px;font-size:13px}
+.tag{font-size:12px;font-family:"IBM Plex Mono",monospace;color:var(--red);white-space:nowrap}
+.codebox{margin-top:16px;padding:14px;border:1px dashed var(--gold);border-radius:10px}
+.codebox code{display:block;font-size:12px;overflow-wrap:anywhere;margin:8px 0;max-height:120px;overflow:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+</style>
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+.step{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--gold);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{min-height:38px;padding:0 12px;border-radius:999px;font-size:14px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:18px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0}.add input,.add button{grid-column:1/-1}
+.list{list-style:none;padding:0;margin:0}.list li{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list li>span{flex:1 1 180px}.x{min-height:36px;padding:0 10px;font-size:13px}
+.tag{font-size:12px;font-family:"IBM Plex Mono",monospace;color:var(--red);white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.who{font-size:13px;color:var(--mute)}.dots{color:var(--gold);letter-spacing:2px}
+.note{background:var(--bg);border:1px dashed var(--gold);border-radius:10px;padding:10px 14px;margin:12px 0 0;font-size:14px}
+.note code{overflow-wrap:anywhere;font-size:13px}
+</style>
+<section class="band hide" id="gate" style="padding-top:0"><div class="wrap panel"><p class="step">Accès</p><h2 style="font-size:26px;margin-top:6px" id="gatetitle"></h2><p id="gatetext" class="mute"></p><button class="pri hide" id="start">Ouvrir ma hotte</button></div></section>
+
+<section class="band hide" id="depot" style="padding-top:0"><div class="wrap panel">
+  <p class="step" id="depotstep">Votre hotte · enregistrée à chaque modification</p>
+  <h2 style="font-size:28px;margin-top:6px" id="depottitle">Qui dépose ?</h2>
+  <div class="note hide" id="target"></div>
+  <div class="note" id="mylink"></div>
+  <div class="chips" id="aliases"></div>
+  <label class="small mute" for="alias">Ou votre propre alias</label>
+  <input id="alias" maxlength="40" placeholder="Le Sommelier autoproclamé" autocomplete="off">
+  <p class="small mute" style="margin:18px 0 0">Personne ne voit vos idées avant la révélation. Revenez quand vous voulez : tout reste modifiable. Le niveau d'envie est indicatif, mais lu attentivement.</p>
+  <div class="cols">
+    <div><h3 style="font-size:22px">Gourmandises</h3>
+      <form class="add" data-cat="food"><input name="t" maxlength="120" placeholder="Saint-Jacques snackées, beurre noisette" aria-label="Gourmandise">
+        <select name="g" aria-label="Catégorie"><option>Salé</option><option>Sucré</option><option>Fromage</option><option>Boisson</option></select>
+        <select name="e" aria-label="Envie"><option value="1">Envie polie</option><option value="2" selected>Envie sincère</option><option value="3">Envie vitale</option></select>
+        <button>Ajouter</button></form>
+      <ul class="list" id="l-food"></ul></div>
+    <div><h3 style="font-size:22px">Activités</h3>
+      <form class="add" data-cat="act"><input name="t" maxlength="120" placeholder="Atelier pâte à choux en famille" aria-label="Activité">
+        <select name="g" aria-label="Catégorie"><option>Créatif</option><option>Cuisine</option><option>Dehors</option><option>Au chaud</option></select>
+        <select name="e" aria-label="Envie"><option value="1">Envie polie</option><option value="2" selected>Envie sincère</option><option value="3">Envie vitale</option></select>
+        <button>Ajouter</button></form>
+      <ul class="list" id="l-act"></ul></div>
+  </div>
+  <p class="small mute" id="savemsg" role="status" style="margin:14px 0 0"></p>
+</div></section>
+
+<style>
+.box{width:min(260px,70vw);margin:0 auto;display:block}
+.lid{transform-origin:50% 100%;animation:lift 1.6s cubic-bezier(.3,1.4,.5,1) .4s both}
+@keyframes lift{to{transform:translateY(-38px) rotate(-12deg)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:26px}
+.kpi{background:var(--card);padding:16px}.kpi b{display:block;font:500 clamp(26px,4vw,34px)/1.1 "IBM Plex Mono",monospace;color:var(--red)}
+.kpi span{font-size:13px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:10px}.bar i{display:block;height:6px;background:var(--gold);border-radius:3px}
+.report h3{font-size:22px;margin:26px 0 8px}.report ul{margin:0;padding-left:1.1em}.report li{margin:4px 0}
+.day{border-top:1px solid var(--line);padding:12px 0}.day ol{list-style:none;padding:0;margin:8px 0 0}
+.day li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:6px 0}.day li .mono{white-space:nowrap;color:var(--gold);font-size:13px;padding-top:2px}
+.wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.card{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.card>div{flex:1}
+.heart{min-height:40px;min-width:58px;padding:0 10px;font-family:"IBM Plex Mono",monospace;font-size:14px}
+.heart[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#FBF8F2}
+</style>
+<section class="band hide" id="reveal" style="padding-top:0"><div class="wrap">
+  <svg class="box" viewBox="0 0 200 170" aria-hidden="true">
+    <rect x="34" y="70" width="132" height="92" rx="4" fill="var(--red)"/><rect x="92" y="70" width="16" height="92" fill="var(--gold)"/>
+    <g class="lid"><rect x="26" y="50" width="148" height="24" rx="3" fill="var(--red)"/><rect x="92" y="50" width="16" height="24" fill="var(--gold)"/>
+    <path d="M100 50c-14-22-40-20-34-6 4 9 22 8 34 6zM100 50c14-22 40-20 34-6-4 9-22 8-34 6z" fill="none" stroke="var(--gold)" stroke-width="5"/></g>
+  </svg>
+  <h2 style="font-size:clamp(30px,5vw,44px);text-align:center;margin-top:10px">Rapport annuel des envies</h2>
+  <p class="mute small" style="text-align:center;margin:6px 0 0">Statistiques à valeur décorative. Sauf la bûche.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="report panel" style="margin-top:26px" id="report"></div>
+  <h2 style="font-size:30px;margin-top:40px">Toutes les envies, enfin à découvert</h2>
+  <p class="mute small">Un cœur par envie qui vous tente. Enregistré aussitôt. Le programme se recalcule avec les cœurs.</p>
+  <div class="wall" id="wall"></div>
+</div></section>
+
+<style>.qg{border-color:var(--gold)}.qg textarea{min-height:110px}#log{font-size:13px;white-space:pre-wrap;margin:10px 0 0}</style>
+<section class="band hide" id="qg" style="padding-top:0"><div class="wrap panel qg">
+  <p class="step">Pilotage · lien organisatrice</p>
+  <h2 style="font-size:28px;margin-top:6px">Tableau de bord de l'organisatrice</h2>
+  <label class="small mute" style="display:block;max-width:220px;margin-top:12px">Hottes attendues<input type="number" id="expected" min="1" max="12" step="1"></label>
+  <ul class="list small" id="roster" style="margin-top:16px"></ul>
+  <div class="row"><button id="proxy">Créer une hotte pour un invité</button><button class="pri" id="go">Lancer la grande révélation</button><button id="back" class="hide">Revenir au dépôt</button></div>
+  <div class="row"><button id="forclaude">Copier les envies pour Claude</button></div>
+  <label class="small mute" style="display:block;margin-top:12px" for="rep">Synthèse rendue par Claude (JSON), facultatif : remplace le programme automatique</label>
+  <textarea id="rep" placeholder='{"mot":"…","jours":[…]}'></textarea>
+  <div class="row"><button id="saverep">Publier cette synthèse</button><button id="clearrep">Revenir au programme automatique</button></div>
+  <p id="log" class="mono" role="status"></p>
+</div></section>
+
+<footer class="band small mute" style="padding-top:0"><div class="wrap">Comité de Noël · chaque lien personnel ouvre une hotte : ne le transférez pas. Les hottes sont masquées jusqu'à la révélation, sur la foi d'une famille honnête.</div></footer>
+
+<script type="module">
+// ===== Réglages à remplir =====
+const firebaseConfig = {
+  apiKey: "AIzaSyAKkXYJ2asDDgXxSSZIy6zxj4O2VjALnyI",
+  authDomain: "comite-de-noel.firebaseapp.com",
+  projectId: "comite-de-noel",
+  storageBucket: "comite-de-noel.firebasestorage.app",
+  messagingSenderId: "1040351383810",
+  appId: "1:1040351383810:web:6e0c01b0bd4f9cc09e321b"
+};
+const ADMIN = 'qg-WAK0ODlygkTx';
+// ==============================
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ALIASES=['Le Sommelier autoproclamé','La Critique gastronomique','Monsieur Comté 36 mois','La Bûche, assumée','L\'Esthète du sapin','Le Sceptique de service','La Directrice des opérations','Le Ministre du digestif'];
+const ENV=['','envie polie','envie sincère','envie vitale'];
+const key=a=>String(a||'').trim().toLowerCase();
+const rid=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('')};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const qs=new URLSearchParams(location.search);
+const owner=qs.get('admin')===ADMIN;
+let me=qs.get('h')||ls.get('noel-token');let target=me;
+let F,db,H={},C={},M={phase:'depot',expected:5};
+const base=location.origin+location.pathname;
+const linkOf=t=>base+'?h='+t;
+const people=()=>Object.entries(H).filter(([,h])=>h.items&&h.items.length).map(([id,h])=>({id,...h}));
+const allItems=()=>people().flatMap(p=>p.items.map(i=>({...i,who:p.alias||'Anonyme',wid:p.id})));
+const likeCount=id=>Object.values(C).filter(c=>(c.ids||[]).includes(id)).length;
+const iLike=id=>((C[me]||{}).ids||[]).includes(id);
+const score=i=>i.env*2+likeCount(i.id);
+const queues={};
+function write(path,data){const q=(queues[path]||Promise.resolve()).then(()=>F.setDoc(F.doc(db,...path.split('/')),data));queues[path]=q.catch(()=>{});return q}
+async function copy(txt,el){try{await navigator.clipboard.writeText(txt);el.textContent='Copié.'}catch(e){el.textContent='Copie refusée : sélectionnez le texte à la main.'}}
+
+function gift(on,label){
+  const body=on?`<rect x="18" y="38" width="64" height="44" rx="3" fill="var(--red)"/><rect x="45" y="38" width="10" height="44" fill="var(--gold)"/><rect x="14" y="28" width="72" height="12" rx="2" fill="var(--red)"/><rect x="45" y="28" width="10" height="12" fill="var(--gold)"/><path d="M50 28c-8-14-24-12-20-3 3 6 13 5 20 3zM50 28c8-14 24-12 20-3-3 6-13 5-20 3z" fill="none" stroke="var(--gold)" stroke-width="3"/>`
+  :`<rect x="18" y="38" width="64" height="44" rx="3" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 4"/><text x="50" y="66" text-anchor="middle" font-family="Fraunces,serif" font-size="22" fill="var(--mute)">?</text>`;
+  return `<div class="g"><svg viewBox="0 0 100 90" role="img" aria-label="${esc(on?'Hotte de '+label:'Hotte attendue')}">${body}</svg><p class="${on?'':'mute'}">${esc(on?label:'en attente')}</p></div>`;
+}
+function renderHead(){
+  const ps=people(),exp=M.expected||5,n=Math.max(exp,ps.length);
+  $('gifts').innerHTML=Array.from({length:n},(_,i)=>gift(!!ps[i],ps[i]?.alias||'Anonyme')).join('');
+  $('status').textContent=M.phase==='reveal'?`Révélation publiée · ${ps.length} hottes ouvertes · ${allItems().length} envies`:`Hottes déposées : ${ps.length}/${exp} (${Math.min(100,Math.round(100*ps.length/exp))} %) · contenu scellé jusqu'à la révélation`;
+}
+const cur=()=>H[target]||{alias:'',items:[]};
+function saveCur(next,msg){
+  H[target]={alias:String(next.alias||'').slice(0,40),items:(next.items||[]).slice(0,40),at:Date.now()};renderEditor();renderHead();
+  $('savemsg').textContent='Enregistrement…';
+  write('hottes/'+target,H[target]).then(()=>{$('savemsg').textContent=msg||'Enregistré.'}).catch(()=>{$('savemsg').textContent='Enregistrement impossible pour le moment. Vérifiez la connexion et réessayez.'});
+}
+function renderEditor(){
+  const h=cur(),proxy=target!==me;
+  $('target').classList.toggle('hide',!proxy);
+  if(proxy)$('target').innerHTML=`Vous modifiez la hotte de <b>${esc(h.alias||'l\'invité')}</b>. <a href="#" id="mine">Revenir à la mienne</a>`;
+  $('mylink').classList.toggle('hide',proxy);
+  if(!proxy)$('mylink').innerHTML=`Votre lien personnel, pour revenir depuis un autre appareil : <code>${esc(linkOf(me))}</code> <button class="x" id="cpme">Copier</button> <span class="small mute" id="cpmsg"></span>`;
+  $('depottitle').textContent=proxy?'Saisie pour un invité':(h.alias?'Votre hotte, '+h.alias:'Qui dépose ?');
+  $('aliases').innerHTML=ALIASES.map(a=>`<button type="button" class="chip" aria-pressed="${key(a)===key(h.alias)}" data-a="${esc(a)}">${esc(a)}</button>`).join('');
+  if(document.activeElement!==$('alias'))$('alias').value=h.alias||'';
+  for(const c of ['food','act'])$('l-'+c).innerHTML=(h.items||[]).filter(i=>i.cat===c).map(i=>`<li><span>${esc(i.text)} <span class="tag">${esc(i.tag)}</span> <span class="dots" title="${ENV[i.env]}">${'•'.repeat(i.env)}</span></span><button class="x" data-del="${esc(i.id)}">Retirer</button></li>`).join('')||`<li class="mute small">Hotte vide. Le Père Noël juge en silence.</li>`;
+}
+function kpis(){
+  const it=allItems(),food=it.filter(i=>i.cat==='food');
+  const liked=it.filter(i=>likeCount(i.id)>=2).length;
+  const cheese=food.length?Math.round(100*food.filter(i=>i.tag==='Fromage').length/food.length):0;
+  const vital=it.length?Math.round(100*it.filter(i=>i.env==3).length/it.length):0;
+  const buche=it.some(i=>/b[uû]che/i.test(i.text));
+  const K=[[it.length,'envies déposées',null],[(it.length?Math.round(100*liked/it.length):0)+' %','taux de consensus (2 cœurs ou plus)',it.length?liked/it.length:0],[cheese+' %','indice fromage des gourmandises',cheese/100],[vital+' %','envies déclarées vitales',vital/100],[buche?'97 %':'n.d.','satisfaction bûche prévisionnelle',buche?.97:0]];
+  $('kpis').innerHTML=K.map(([v,l,b])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span>${b===null?'':`<div class="bar"><i style="width:${Math.round(b*100)}%"></i></div>`}</div>`).join('');
+}
+// Programme automatique : chaque personne obtient d'abord son envie la mieux notée, puis on complète par score.
+function autoProgram(){
+  const it=allItems();
+  const slots=[['Jour 1','Matin','act'],['Jour 1','Apéritif','Boisson'],['Jour 1','Déjeuner','meal'],['Jour 1','Après-midi','act'],['Jour 1','Dîner','meal'],
+               ['Jour 2','Matin','act'],['Jour 2','Déjeuner','meal'],['Jour 2','Après-midi','act'],['Jour 2','Goûter','Sucré'],['Jour 2','Dîner','meal']]
+    .map(([d,q,k])=>({d,q,k,items:[]}));
+  const cap=s=>s.k==='meal'?3:1;
+  const fits=(s,i)=>i.cat==='act'?s.k==='act':(s.k==='meal'?i.tag!=='Boisson':s.k===i.tag);
+  const place=i=>{const ok=slots.filter(s=>fits(s,i)&&s.items.length<cap(s));if(!ok.length)return false;const load=d=>slots.filter(s=>s.d===d).reduce((n,s)=>n+s.items.length,0);ok.sort((a,b)=>a.items.length-b.items.length||load(a.d)-load(b.d));ok[0].items.push(i);return true};
+  const used=new Set();
+  for(const p of people()){const best=it.filter(i=>i.wid===p.id).sort((a,b)=>score(b)-score(a));for(const i of best){if(place(i)){used.add(i.id);break}}}
+  for(const i of [...it].sort((a,b)=>score(b)-score(a)))if(!used.has(i.id)&&place(i))used.add(i.id);
+  const jours=['Jour 1','Jour 2'].map(d=>({titre:d,moments:slots.filter(s=>s.d===d&&s.items.length).map(s=>({quand:s.q,quoi:s.items.map(i=>i.text).join(', puis '),pourqui:[...new Set(s.items.map(i=>i.who))]}))}));
+  const tags={};for(const i of it)(tags[i.tag]=tags[i.tag]||new Set()).add(i.who);
+  return {mot:'Programme établi par algorithme, donc incontestable.',communs:Object.entries(tags).filter(([,s])=>s.size>=2).map(([t,s])=>`${t} : ${[...s].join(', ')}`),jours,auto:true};
+}
+function renderReport(){
+  const r=M.report||autoProgram(),el=$('report'),L=(a,f)=>(a||[]).map(f).join('');
+  const names=people().map(p=>p.alias),served=new Set();
+  (r.jours||[]).forEach(d=>(d.moments||[]).forEach(m=>(m.pourqui||[]).forEach(w=>served.add(key(w)))));
+  const cov=names.filter(n=>served.has(key(n))).length;
+  el.innerHTML=`<p class="step">${r.auto?'Programme automatique, recalculé à chaque cœur':'Synthèse du Père Noël, cabinet de conseil'}</p>${r.mot?`<p style="font-family:Fraunces,serif;font-size:20px;margin:6px 0 0"><i>${esc(r.mot)}</i></p>`:''}
+  <h3>Points communs</h3><ul>${L(r.communs,c=>`<li>${esc(c)}</li>`)||'<li class="mute">Aucun. Famille de solistes.</li>'}</ul>
+  ${r.menu?`<h3>Menu pressenti</h3><ul>${L(r.menu,m=>`<li><b>${esc(m.moment)}</b> · ${esc(m.idee)} <span class="who">pour ${esc((m.pourqui||[]).join(', '))}</span></li>`)}</ul>`:''}
+  ${r.activites?`<h3>Activités retenues</h3><ul>${L(r.activites,a=>`<li>${esc(a.idee)} <span class="tag">${esc(a.type)}</span> <span class="who">pour ${esc((a.pourqui||[]).join(', '))}</span></li>`)}</ul>`:''}
+  <h3>Les deux jours</h3>${L(r.jours,d=>`<div class="day"><b>${esc(d.titre)}</b><ol>${L(d.moments,m=>`<li><span class="mono">${esc(m.quand)}</span><span>${esc(m.quoi)}<br><span class="who">pour ${esc((m.pourqui||[]).join(', '))}</span></span></li>`)}</ol></div>`)}
+  <p class="mono small" style="margin-top:14px">Couverture des envies : ${cov}/${names.length} personnes servies${cov<names.length?' · audit recommandé':' · objectif atteint'}</p>`;
+}
+function renderWall(){
+  const it=allItems();
+  const col=(c,t)=>`<div><h3 style="font-size:22px">${t}</h3>${it.filter(i=>i.cat===c).sort((a,b)=>likeCount(b.id)-likeCount(a.id)).map(i=>`<div class="card"><div>${esc(i.text)} <span class="tag">${esc(i.tag)}</span><br><span class="who">${esc(i.who)} · <span class="dots">${'•'.repeat(i.env)}</span></span></div><button class="heart" data-like="${esc(i.id)}" aria-pressed="${iLike(i.id)}" aria-label="Aimer">♥ ${likeCount(i.id)}</button></div>`).join('')||'<p class="mute small">Rien ici.</p>'}</div>`;
+  $('wall').innerHTML=col('food','Gourmandises')+col('act','Activités');
+}
+function render(){
+  renderHead();
+  const rev=M.phase==='reveal';
+  $('reveal').classList.toggle('hide',!rev);
+  if(rev){kpis();renderReport();renderWall()}
+  if(me){$('depot').classList.remove('hide');$('gate').classList.add('hide');$('depotstep').textContent=rev?'Votre hotte · toujours modifiable':'Votre hotte · enregistrée à chaque modification';renderEditor()}
+  $('qg').classList.toggle('hide',!owner);
+  if(owner){if(document.activeElement!==$('expected'))$('expected').value=M.expected||5;
+    $('go').classList.toggle('hide',rev);$('back').classList.toggle('hide',!rev);
+    $('roster').innerHTML=Object.entries(H).map(([id,h])=>`<li><span>${esc(h.alias||'Sans alias')}${id===me?' (vous)':''} · ${(h.items||[]).length} envies</span><button class="x" data-cp="${esc(id)}">Copier son lien</button><button class="x" data-edit="${esc(id)}">Modifier</button><button class="x" data-rm="${esc(id)}">Retirer</button></li>`).join('')||'<li class="mute">Aucune hotte pour l\'instant.</li>'}
+}
+function gate(t,x,btn){$('gate').classList.remove('hide');$('gatetitle').textContent=t;$('gatetext').textContent=x;$('start').classList.toggle('hide',!btn)}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a],[data-del],[data-like],[data-rm],[data-edit],[data-cp],#mine,#cpme');if(!t)return;
+  if(t.id==='mine'){e.preventDefault();target=me;renderEditor();return}
+  if(t.id==='cpme'){copy(linkOf(me),$('cpmsg'));return}
+  if(t.dataset.cp){copy(linkOf(t.dataset.cp),$('log'));return}
+  const h=cur();
+  if(t.dataset.a)saveCur({...h,alias:t.dataset.a});
+  if(t.dataset.del)saveCur({...h,items:h.items.filter(i=>i.id!==t.dataset.del)},'Retiré.');
+  if(t.dataset.like){if(!H[me]){$('savemsg').textContent='Remplissez d\'abord votre hotte pour voter.';return}const ids=new Set((C[me]||{}).ids||[]);ids.has(t.dataset.like)?ids.delete(t.dataset.like):ids.add(t.dataset.like);C[me]={ids:[...ids]};render();write('coeurs/'+me,C[me]).catch(()=>{})}
+  if(t.dataset.edit){target=t.dataset.edit;renderEditor();$('depot').scrollIntoView({behavior:'smooth'})}
+  if(t.dataset.rm){if(t.dataset.c){F.deleteDoc(F.doc(db,'hottes',t.dataset.rm)).catch(()=>{$('log').textContent='Suppression refusée.'})}else{t.dataset.c=1;t.textContent='Confirmer'}}
+});
+$('alias').addEventListener('change',e=>{const v=e.target.value.trim().slice(0,40);if(v!==(cur().alias||''))saveCur({...cur(),alias:v})});
+for(const f of document.querySelectorAll('form.add'))f.addEventListener('submit',e=>{e.preventDefault();const t=f.t.value.trim();if(!t){f.t.focus();return}
+  const h=cur();if(!h.alias){$('savemsg').textContent='Choisissez d\'abord un alias. L\'anonymat total est réservé au Père Noël.';return}
+  saveCur({...h,items:[...(h.items||[]),{id:rid(8),cat:f.dataset.cat,text:t,tag:f.g.value,env:+f.e.value}]},'Ajouté à la hotte.');f.t.value='';f.t.focus()});
+$('start').addEventListener('click',()=>{me=target=rid(12);ls.set('noel-token',me);history.replaceState(null,'','?h='+me+(owner?'&admin='+ADMIN:''));render();$('alias').focus()});
+let expT;$('expected').addEventListener('input',e=>{const v=Math.round(+e.target.value);if(!(v>=1&&v<=12))return;M={...M,expected:v};renderHead();clearTimeout(expT);
+  expT=setTimeout(()=>write('meta/etat',M).then(()=>{$('log').textContent='Hottes attendues : '+v+'.'}).catch(()=>{$('log').textContent='Réglage non enregistré.'}),500)});
+$('proxy').addEventListener('click',()=>{target=rid(12);saveCur({alias:'Invité',items:[]},'Hotte créée. Renommez-la, puis copiez son lien depuis le tableau de bord.');$('alias').focus();$('depot').scrollIntoView({behavior:'smooth'})});
+const setMeta=(patch,msg)=>{M={...M,...patch};write('meta/etat',M).then(()=>{$('log').textContent=msg}).catch(()=>{$('log').textContent='Publication refusée.'})};
+$('go').addEventListener('click',()=>{const b=$('go');if(!people().length){$('log').textContent='Aucune hotte. Révéler le vide serait conceptuel, mais non.';return}if(b.dataset.c)setMeta({phase:'reveal'},'Révélation publiée. Prévenez la famille.');else{b.dataset.c=1;b.textContent='Confirmer : tout le monde a déposé ?'}});
+$('back').addEventListener('click',()=>setMeta({phase:'depot'},'Retour en phase de dépôt.'));
+$('forclaude').addEventListener('click',()=>{
+  const data=people().map(p=>({alias:p.alias,envies:p.items.map(i=>({type:i.cat==='food'?'gourmandise':'activité',categorie:i.tag,texte:i.text,envie:ENV[i.env],coeurs:likeCount(i.id)}))}));
+  const txt=`Synthèse du Comité de Noël. Ton chic, pince-sans-rire, jamais beauf ; cuisine raffinée, certains aiment la bûche et le fromage ; pas de raclette ni de fondue sauf demande. Deux journées où chaque personne a au moins un moment issu de ses envies ; uniquement à partir des idées déposées ; priorité aux envies vitales et aux cœurs. Réponds uniquement en JSON : {"mot":"…","communs":["…"],"menu":[{"moment":"…","idee":"…","pourqui":["alias exacts"]}],"activites":[{"idee":"…","type":"Créatif|Cuisine|Dehors|Au chaud","pourqui":["…"]}],"jours":[{"titre":"Jour 1 · …","moments":[{"quand":"Matin","quoi":"…","pourqui":["…"]}]}]}\nEnvies : ${JSON.stringify(data)}`;
+  copy(txt,$('log'))});
+$('saverep').addEventListener('click',()=>{const s=$('rep').value;let v;try{v=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1));if(!Array.isArray(v.jours))throw 0}catch(e){$('log').textContent='JSON illisible ou sans « jours ». Collez la réponse complète de Claude.';return}
+  setMeta({report:v},'Synthèse publiée.');$('rep').value=''});
+$('clearrep').addEventListener('click',()=>setMeta({report:null},'Programme automatique rétabli.'));
+
+renderHead();
+if(!firebaseConfig.projectId){gate('Page non configurée','Collez la configuration Firebase en haut du fichier, puis republiez la page.')}
+else{
+  try{
+    const V='10.12.2',A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),FS=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+    F=FS;db=FS.getFirestore(A.initializeApp(firebaseConfig));
+    if(me&&qs.get('h'))ls.set('noel-token',me);
+    if(!me)gate('Bienvenue au comité','Ouvrez votre hotte : cet appareil s\'en souviendra, et vous recevrez un lien personnel pour revenir depuis ailleurs.',true);
+    const timer=setTimeout(()=>{$('status').textContent='Les hottes ne répondent pas encore. Vérifiez la connexion.'},10000);
+    FS.onSnapshot(FS.collection(db,'hottes'),q=>{clearTimeout(timer);H={};q.forEach(x=>{H[x.id]=x.data()});render()},()=>{$('status').textContent='Accès aux hottes refusé : vérifiez les règles Firebase.'});
+    FS.onSnapshot(FS.collection(db,'coeurs'),q=>{C={};q.forEach(x=>{C[x.id]=x.data()});if(M.phase==='reveal')render()},()=>{});
+    FS.onSnapshot(FS.doc(db,'meta','etat'),x=>{M=x.exists()?{expected:5,...x.data()}:{phase:'depot',expected:5};render()},()=>{});
+  }catch(e){gate('Connexion impossible','La base de données ne répond pas. Rechargez la page.')}
+}
+</script>
+</body>
+</html>
