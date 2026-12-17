@@ -225,6 +225,7 @@ document.addEventListener('click',e=>{
   const i=e.target.closest('[data-i]'),s=e.target.closest('[data-s]');
   const src=i?(i.closest('#pool')?'pool':'grid'):null;
   if(i&&sel===i.dataset.i&&selSrc===src){sel=null;render();return}
+  if(i&&src==='grid'){sel=i.dataset.i;selSrc='grid';render();return}
   if(s&&sel&&items[sel]){place(s.dataset.s);return}
   if(i){sel=i.dataset.i;selSrc=src;render()}
 });
