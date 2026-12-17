@@ -12,7 +12,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
-.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,40px) 16px 80px}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,40px) 16px 80px}
 .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}.mute{color:var(--mute)}.small{font-size:13px}
 button,input,select{font:inherit;color:inherit}
 button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
@@ -37,13 +37,19 @@ h2{font-size:22px;margin:26px 0 8px}
 .ch.s{outline:2px solid var(--ink);outline-offset:1px}
 .ch.pl{opacity:.55}
 .add{border-style:dashed;color:var(--mute)}
-.day{margin-top:18px}
-.dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
-.dh b{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:18px}
-.sl{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--line);align-items:start}
-.lb{font-size:12px;color:var(--mute);padding-top:9px}
-.zn{display:flex;flex-wrap:wrap;gap:5px;min-height:38px;border-radius:8px}
-.sl.on{cursor:pointer}.sl.on .zn{border:1px dashed var(--gold);padding:2px}
+.gridw{overflow-x:auto;margin-top:18px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.grid{display:grid;grid-template-columns:72px repeat(7,minmax(150px,1fr));min-width:1122px}
+.dh{padding:10px 8px;font-family:Fraunces,Georgia,serif;font-size:17px;border-left:1px solid var(--line);text-align:center}
+.rl{position:sticky;left:0;z-index:2;background:var(--card);padding:10px 8px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+.cell{border-top:1px solid var(--line);border-left:1px solid var(--line);padding:6px;min-height:112px;display:flex;flex-direction:column;gap:6px}
+.cell.off{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--line) 6px 7px);opacity:.5}
+.cell.on{cursor:pointer;outline:1px dashed var(--gold);outline-offset:-3px}
+.zn{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex:1}
+.zn .ch{width:100%}
+.gs{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
+.gs button{min-height:30px;min-width:30px;padding:0;border-radius:6px;font-size:15px;line-height:1}
+.gs b{font-weight:500;min-width:1.4em;text-align:center;color:var(--ink)}.gs b.ov{color:var(--red)}
+.gdef{display:flex;align-items:center;gap:8px;margin-top:22px;font-size:14px}
 .panel{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .panel label{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -53,7 +59,6 @@ h2{font-size:22px;margin:26px 0 8px}
 <body>
 <div class="wrap">
   <h1>Comité de Noël, <i>le planning</i></h1>
-  <p class="lede">Touche une envie, puis un créneau. Tout le monde voit les changements en direct. Ajoute, modifie, déplace sans demander la permission.</p>
   <p class="status mono" id="status">Connexion…</p>
   <div class="cov" id="cov"></div>
   <div class="who" id="who"></div>
@@ -74,24 +79,26 @@ const firebaseConfig = {
   appId: "1:1040351383810:web:6e0c01b0bd4f9cc09e321b"
 };
 const PEOPLE=['La Bûche','Maître feu','L’Esthète','Monsieur Comté'];
-const CATS=[['food','Gourmandises'],['act','Activités']];
+const CATS=[['food','À table'],['act','Activités']];
 const SEED=[
 ['e01','Gravlax (cure 1 à 2 jours)','food',[0]],['e02','Saint-Jacques, purée de céleri','food',[1]],['e03','Crustacés et poisson','food',[2]],
 ['e04','Volaille, champignons, châtaignes','food',[3]],['e05','Bœuf bourguignon','food',[1]],['e06','Poulet à l’iranienne','food',[1]],
 ['e07','Gouda au cumin','food',[0]],['e08','Gâteau au fromage blanc','food',[1]],['e09','Crème anglaise, génoise, prunes','food',[1]],
 ['e10','Atelier cuisine, cooking challenge','act',[1,0,2]],['e11','Tirage cyanotype','act',[1]],['e12','Jeu de société sur mesure','act',[2]],
 ['e13','Jeu de société','act',[1]],['e14','Cinéma, Dune ép. 3','act',[3]],['e15','Balade à Flavigny','act',[1]]];
-const DAYS=[['Mer 23','arrivée le soir',['Dîner']],['Jeu 24','',['Matin','Déjeuner','Après-midi','Dîner','Soirée']],['Ven 25','départ de ta sœur',['Matin','Déjeuner','Après-midi','Dîner']],['Sam 26','après son départ',['Midi','Après-midi','Soir']],['Dim 27','',['Midi','Après-midi','Soir']],['Lun 28','',['Midi','Après-midi','Soir']],['Mar 29','ton départ',['Matin','Midi']]];
+const ROWS=['Matin','Midi','Après-midi','Soir'];
+const DAYS=[['Mer 23',[0,0,0,1]],['Jeu 24',[1,1,1,1]],['Ven 25',[1,1,1,1]],['Sam 26',[1,1,1,1]],['Dim 27',[1,1,1,1]],['Lun 28',[1,1,1,1]],['Mar 29',[1,1,0,0]]];
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let db=null,F=null,items={},sel=null,editing=null,me=-1,loaded=false;
+let db=null,F=null,items={},sel=null,editing=null,me=-1,loaded=false,GU={};
+const gval=k=>{const d=Number.isInteger(GU.def)?GU.def:4;return k==='def'?d:(Number.isInteger(GU[k])?GU[k]:d)};
 try{const v=localStorage.getItem('noel-me');me=v===null?-1:parseInt(v,10);if(!(me>=0&&me<PEOPLE.length))me=-1}catch(e){me=-1}
 
 const dots=w=>w.map(i=>`<i class="dt" style="background:var(--p${i})"></i>`).join('');
 const list=()=>Object.values(items).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
 const chip=it=>`<button class="ch${sel===it.id?' s':''}${it.s?' pl':''}" data-i="${esc(it.id)}">${dots(it.w)}${it.s?'✓ ':''}${esc(it.t)}</button>`;
-const slotName=k=>{const [d,s]=k.split('-').map(Number);return DAYS[d]?DAYS[d][0]+' '+DAYS[d][2][s]:''};
+const slotName=k=>{const [d,s]=k.split('-').map(Number);return DAYS[d]&&ROWS[s]?DAYS[d][0]+' '+ROWS[s]:''};
 
 function setStatus(t,err){const s=$('status');s.textContent=t;s.classList.toggle('err',!!err)}
 
@@ -115,10 +122,14 @@ function render(){
   const it=sel&&items[sel];
   $('bar').innerHTML=it
     ?`<div><b>${esc(it.t)}</b>${it.s?' · placé : '+esc(slotName(it.s)):''}<br><span class="mute small">Touche un créneau pour ${it.s?'le déplacer':'le placer'}.</span></div><div class="acts"><button data-a="edit">Modifier</button>${it.s?'<button data-a="unplace">Retirer du planning</button>':''}<button data-a="del">Supprimer</button><button data-a="cancel">Annuler</button></div>`
-    :'<span class="mute">Touche une envie, puis un créneau de l’agenda. Retouche une envie placée pour la déplacer.</span>';
+    :'<span class="mute">Touche une envie, puis un créneau.</span>';
   $('pool').innerHTML=CATS.map(([c,label])=>`<h2>${label}</h2><div class="pool">${L.filter(x=>x.c===c).map(chip).join('')}<button class="ch add" data-add="${c}">+ Ajouter</button></div>`).join('');
-  $('days').innerHTML=DAYS.map((d,di)=>`<div class="day"><div class="dh"><b>${d[0]}</b><span class="small mute">${esc(d[1])}</span></div>`+
-    d[2].map((s,si)=>{const k=di+'-'+si;return `<div class="sl${sel?' on':''}" data-s="${k}"><span class="lb">${esc(s)}</span><div class="zn">${L.filter(x=>x.s===k).map(chip).join('')}</div></div>`}).join('')+'</div>').join('');
+  const gs=(k,lab)=>`<div class="gs">${lab||''}<button data-g="${k}" data-d="-1" aria-label="Moins d’invités">−</button><b class="${k!=='def'&&Number.isInteger(GU[k])&&GU[k]!==gval('def')?'ov':''}">${gval(k)}</b><button data-g="${k}" data-d="1" aria-label="Plus d’invités">+</button>${k==='def'?'':'<span>pers.</span>'}</div>`;
+  $('days').innerHTML=`<div class="gdef"><span>Invités par défaut</span>${gs('def')}</div><div class="gridw"><div class="grid"><div></div>${DAYS.map(d=>`<div class="dh">${esc(d[0])}</div>`).join('')}`+
+    ROWS.map((r,si)=>`<div class="rl">${esc(r)}</div>`+DAYS.map((d,di)=>{
+      if(!d[1][si])return '<div class="cell off" aria-hidden="true"></div>';
+      const k=di+'-'+si;
+      return `<div class="cell${sel?' on':''}" data-s="${k}">${gs(k)}<div class="zn">${L.filter(x=>x.s===k).map(chip).join('')}</div></div>`}).join('')).join('')+'</div></div>';
   $('seed').classList.toggle('hide',!(loaded&&L.length===0));
 }
 
@@ -155,6 +166,9 @@ $('ed').addEventListener('click',e=>{
 
 document.addEventListener('click',e=>{
   if(e.target.closest('#ed'))return;
+  const gb=e.target.closest('[data-g]');
+  if(gb){const k=gb.dataset.g,n=Math.max(0,Math.min(20,gval(k)+(+gb.dataset.d)));GU[k]=n;render();
+    if(db)F.setDoc(F.doc(db,'meta','etat'),{guests:{[k]:n}},{merge:true}).catch(e=>setStatus('Échec : '+(e.code||e.message),true));return}
   const m=e.target.closest('[data-me]');
   if(m){const i=+m.dataset.me;me=me===i?-1:i;try{localStorage.setItem('noel-me',String(me))}catch(x){}render();return}
   const a=e.target.closest('[data-a]');
@@ -175,8 +189,8 @@ document.addEventListener('click',e=>{
 
 function summary(){
   const L=list(),out=['Planning de Noël'];
-  DAYS.forEach((d,di)=>{const rows=d[2].map((s,si)=>{const l=L.filter(x=>x.s===di+'-'+si).map(x=>x.t);return l.length?'  '+s+' : '+l.join(' ; '):''}).filter(Boolean);
-    if(rows.length)out.push('',d[0]+(d[1]?' ('+d[1]+')':''),...rows)});
+  DAYS.forEach((d,di)=>{const rows=ROWS.map((r,si)=>{const l=L.filter(x=>x.s===di+'-'+si).map(x=>x.t);return l.length?'  '+r+' ('+gval(di+'-'+si)+' pers.) : '+l.join(' ; '):''}).filter(Boolean);
+    if(rows.length)out.push('',d[0],...rows)});
   const left=L.filter(x=>!x.s).map(x=>x.t);
   if(left.length)out.push('','Pas encore placé : '+left.join(' ; '));
   return out.join('\n');
@@ -203,6 +217,7 @@ async function connect(){
       items=next;loaded=true;if(sel&&!items[sel])sel=null;
       setStatus('Synchronisé en direct · '+Object.keys(items).length+' envies');render();
     },err=>setStatus(err.code==='permission-denied'?'Lecture refusée : publie les nouvelles règles Firestore (voir le pas à pas).':'Connexion impossible : '+(err.code||err.message),true));
+    FS.onSnapshot(FS.doc(db,'meta','etat'),x=>{const g=x.exists()?x.data().guests:null;GU=g&&typeof g==='object'?Object.fromEntries(Object.entries(g).filter(([,v])=>Number.isInteger(v))):{};render()},()=>{});
   }catch(e){setStatus('Connexion impossible : '+(e.code||e.message),true)}
 }
 render();

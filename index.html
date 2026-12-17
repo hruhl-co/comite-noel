@@ -105,8 +105,8 @@ a.btn:hover{border-color:var(--gold)}a.btn.pri{background:var(--red);border-colo
   <input id="alias" maxlength="40" placeholder="Le Sommelier autoproclamé" autocomplete="off">
   <p class="small mute" style="margin:18px 0 0">Personne ne voit vos idées avant la révélation. Revenez tant que les hottes sont ouvertes : tout reste modifiable. Le niveau d'envie est indicatif, mais lu attentivement.</p>
   <div class="cols">
-    <div><h3 style="font-size:22px">Gourmandises</h3>
-      <form class="add" data-cat="food"><input name="t" maxlength="120" placeholder="Saint-Jacques snackées, beurre noisette" aria-label="Gourmandise">
+    <div><h3 style="font-size:22px">À table</h3>
+      <form class="add" data-cat="food"><input name="t" maxlength="120" placeholder="Saint-Jacques snackées, beurre noisette" aria-label="Plat">
         <select name="g" aria-label="Catégorie"><option>Salé</option><option>Sucré</option><option>Fromage</option><option>Boisson</option></select>
         <select name="e" aria-label="Envie"><option value="1">Envie polie</option><option value="2" selected>Envie sincère</option><option value="3">Envie vitale</option></select>
         <button>Ajouter</button></form>
@@ -227,7 +227,7 @@ function kpis(){
   const cheese=food.length?Math.round(100*food.filter(i=>i.tag==='Fromage').length/food.length):0;
   const vital=it.length?Math.round(100*it.filter(i=>i.env==3).length/it.length):0;
   const buche=it.some(i=>/b[uû]che/i.test(i.text));
-  const K=[[it.length,'envies déposées',null],[(it.length?Math.round(100*liked/it.length):0)+' %','taux de consensus (2 cœurs ou plus)',it.length?liked/it.length:0],[cheese+' %','indice fromage des gourmandises',cheese/100],[vital+' %','envies déclarées vitales',vital/100],[buche?'97 %':'n.d.','satisfaction bûche prévisionnelle',buche?.97:0]];
+  const K=[[it.length,'envies déposées',null],[(it.length?Math.round(100*liked/it.length):0)+' %','taux de consensus (2 cœurs ou plus)',it.length?liked/it.length:0],[cheese+' %','indice fromage des plats',cheese/100],[vital+' %','envies déclarées vitales',vital/100],[buche?'97 %':'n.d.','satisfaction bûche prévisionnelle',buche?.97:0]];
   $('kpis').innerHTML=K.map(([v,l,b])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span>${b===null?'':`<div class="bar"><i style="width:${Math.round(b*100)}%"></i></div>`}</div>`).join('');
 }
 function renderReport(){
@@ -242,7 +242,7 @@ function renderReport(){
 function renderWall(){
   const it=allItems();
   const col=(c,t)=>`<div><h3 style="font-size:22px">${t}</h3>${it.filter(i=>i.cat===c).sort((a,b)=>likeCount(b.id)-likeCount(a.id)).map(i=>`<div class="card"><div>${esc(i.text)} <span class="tag">${esc(i.tag)}</span><br><span class="who">${esc(i.who)} · <span class="dots">${'•'.repeat(i.env)}</span></span></div><button class="heart" data-like="${esc(i.id)}" aria-pressed="${iLike(i.id)}" aria-label="Aimer : ${esc(i.text)}">♥ ${likeCount(i.id)}</button></div>`).join('')||'<p class="mute small">Rien ici.</p>'}</div>`;
-  $('wall').innerHTML=col('food','Gourmandises')+col('act','Activités');
+  $('wall').innerHTML=col('food','À table')+col('act','Activités');
 }
 function render(){
   renderHead();
