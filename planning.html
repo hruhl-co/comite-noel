@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comité de Noël, le planning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4EFE6,#15110F);--card:light-dark(#FBF8F2,#1E1916);--ink:light-dark(#1A1A1A,#F1EADF);--mute:light-dark(#6B645B,#A99F92);--red:light-dark(#8A1C1C,#D65A52);--gold:light-dark(#9C7C45,#CDB07A);--line:light-dark(#DDD4C6,#3A322C);
+--p0:light-dark(#B7791F,#E0A23B);--p1:light-dark(#A32D2D,#E06A60);--p2:light-dark(#2F6396,#6FA3DB);--p3:light-dark(#2F7A50,#6CC08B)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,40px) 16px 80px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}.mute{color:var(--mute)}.small{font-size:13px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:hover{border-color:var(--gold)}button.pri{background:var(--red);border-color:var(--red);color:#FBF8F2}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 12px;width:100%}
+h1{font-size:clamp(30px,6vw,44px)}h1 i{color:var(--red)}
+h2{font-size:22px;margin:26px 0 8px}
+.lede{margin:10px 0 0;max-width:56ch}
+.status{margin:14px 0 0;font-size:12px}
+.status.err{color:var(--red)}
+.cov{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:13px;margin:18px 0 6px}
+.dt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;flex:none}
+.warn{color:var(--red)}
+.who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0;font-size:13px}
+.pill{min-height:34px;padding:0 12px;border-radius:999px;font-size:13px}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{margin:14px 0 8px;padding:10px 12px;border:1px dashed var(--gold);border-radius:10px;font-size:14px;position:sticky;top:0;background:var(--bg);z-index:5}
+.bar .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pool{display:flex;flex-wrap:wrap;gap:6px}
+.ch{display:inline-flex;align-items:center;min-height:36px;padding:6px 10px;border-radius:8px;font-size:14px;line-height:1.25;text-align:left}
+.ch.s{outline:2px solid var(--ink);outline-offset:1px}
+.ch.pl{opacity:.55}
+.add{border-style:dashed;color:var(--mute)}
+.day{margin-top:18px}
+.dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.dh b{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:18px}
+.sl{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--line);align-items:start}
+.lb{font-size:12px;color:var(--mute);padding-top:9px}
+.zn{display:flex;flex-wrap:wrap;gap:5px;min-height:38px;border-radius:8px}
+.sl.on{cursor:pointer}.sl.on .zn{border:1px dashed var(--gold);padding:2px}
+.panel{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.panel label{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Comité de Noël, <i>le planning</i></h1>
+  <p class="lede">Touche une envie, puis un créneau. Tout le monde voit les changements en direct. Ajoute, modifie, déplace sans demander la permission.</p>
+  <p class="status mono" id="status">Connexion…</p>
+  <div class="cov" id="cov"></div>
+  <div class="who" id="who"></div>
+  <div class="bar" id="bar"></div>
+  <div class="panel hide" id="ed"></div>
+  <div id="pool"></div>
+  <div id="days"></div>
+  <div class="row" style="margin-top:26px"><button id="copy">Copier le planning en texte</button><button id="seed" class="hide">Charger les 15 envies du comité</button></div>
+  <p class="small mute" id="copied"></p>
+</div>
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyAKkXYJ2asDDgXxSSZIy6zxj4O2VjALnyI",
+  authDomain: "comite-de-noel.firebaseapp.com",
+  projectId: "comite-de-noel",
+  storageBucket: "comite-de-noel.firebasestorage.app",
+  messagingSenderId: "1040351383810",
+  appId: "1:1040351383810:web:6e0c01b0bd4f9cc09e321b"
+};
+const PEOPLE=['La Bûche','Maître feu','L’Esthète','Monsieur Comté'];
+const CATS=[['food','Gourmandises'],['act','Activités']];
+const SEED=[
+['e01','Gravlax (cure 1 à 2 jours)','food',[0]],['e02','Saint-Jacques, purée de céleri','food',[1]],['e03','Crustacés et poisson','food',[2]],
+['e04','Volaille, champignons, châtaignes','food',[3]],['e05','Bœuf bourguignon','food',[1]],['e06','Poulet à l’iranienne','food',[1]],
+['e07','Gouda au cumin','food',[0]],['e08','Gâteau au fromage blanc','food',[1]],['e09','Crème anglaise, génoise, prunes','food',[1]],
+['e10','Atelier cuisine, cooking challenge','act',[1,0,2]],['e11','Tirage cyanotype','act',[1]],['e12','Jeu de société sur mesure','act',[2]],
+['e13','Jeu de société','act',[1]],['e14','Cinéma, Dune ép. 3','act',[3]],['e15','Balade à Flavigny','act',[1]]];
+const DAYS=[['Mer 23','arrivée le soir',['Dîner']],['Jeu 24','',['Matin','Déjeuner','Après-midi','Dîner','Soirée']],['Ven 25','départ de ta sœur',['Matin','Déjeuner','Après-midi','Dîner']],['Sam 26','après son départ',['Midi','Après-midi','Soir']],['Dim 27','',['Midi','Après-midi','Soir']],['Lun 28','',['Midi','Après-midi','Soir']],['Mar 29','ton départ',['Matin','Midi']]];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,F=null,items={},sel=null,editing=null,me=-1,loaded=false;
+try{const v=localStorage.getItem('noel-me');me=v===null?-1:parseInt(v,10);if(!(me>=0&&me<PEOPLE.length))me=-1}catch(e){me=-1}
+
+const dots=w=>w.map(i=>`<i class="dt" style="background:var(--p${i})"></i>`).join('');
+const list=()=>Object.values(items).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
+const chip=it=>`<button class="ch${sel===it.id?' s':''}${it.s?' pl':''}" data-i="${esc(it.id)}">${dots(it.w)}${it.s?'✓ ':''}${esc(it.t)}</button>`;
+const slotName=k=>{const [d,s]=k.split('-').map(Number);return DAYS[d]?DAYS[d][0]+' '+DAYS[d][2][s]:''};
+
+function setStatus(t,err){const s=$('status');s.textContent=t;s.classList.toggle('err',!!err)}
+
+function put(id,d){
+  items[id]={id,...d};render();
+  if(!db){return Promise.resolve()}
+  return F.setDoc(F.doc(db,'envies',id),d).catch(e=>setStatus(e.code==='permission-denied'?'Écriture refusée : les règles Firestore ne sont pas à jour.':'Échec : '+(e.code||e.message),true));
+}
+function remove(id){
+  delete items[id];if(sel===id)sel=null;render();
+  if(!db)return;
+  F.deleteDoc(F.doc(db,'envies',id)).catch(e=>setStatus('Échec : '+(e.code||e.message),true));
+}
+const data=(it,over)=>({t:it.t,c:it.c,w:it.w,s:it.s,by:it.by,at:it.at,...over});
+
+function render(){
+  const L=list();
+  $('cov').innerHTML=PEOPLE.map((p,i)=>{const t=L.filter(x=>x.w.includes(i)),n=t.filter(x=>x.s).length;
+    return `<div><i class="dt" style="background:var(--p${i})"></i>${esc(p)} · <span class="mono">${n}/${t.length}</span>${t.length&&!n?' <span class="warn">à placer</span>':''}</div>`}).join('');
+  $('who').innerHTML='<span class="mute">Je suis</span>'+PEOPLE.map((p,i)=>`<button class="pill" data-me="${i}" aria-pressed="${me===i}">${esc(p)}</button>`).join('');
+  const it=sel&&items[sel];
+  $('bar').innerHTML=it
+    ?`<div><b>${esc(it.t)}</b>${it.s?' · placé : '+esc(slotName(it.s)):''}<br><span class="mute small">Touche un créneau pour ${it.s?'le déplacer':'le placer'}.</span></div><div class="acts"><button data-a="edit">Modifier</button>${it.s?'<button data-a="unplace">Retirer du planning</button>':''}<button data-a="del">Supprimer</button><button data-a="cancel">Annuler</button></div>`
+    :'<span class="mute">Touche une envie, puis un créneau de l’agenda. Retouche une envie placée pour la déplacer.</span>';
+  $('pool').innerHTML=CATS.map(([c,label])=>`<h2>${label}</h2><div class="pool">${L.filter(x=>x.c===c).map(chip).join('')}<button class="ch add" data-add="${c}">+ Ajouter</button></div>`).join('');
+  $('days').innerHTML=DAYS.map((d,di)=>`<div class="day"><div class="dh"><b>${d[0]}</b><span class="small mute">${esc(d[1])}</span></div>`+
+    d[2].map((s,si)=>{const k=di+'-'+si;return `<div class="sl${sel?' on':''}" data-s="${k}"><span class="lb">${esc(s)}</span><div class="zn">${L.filter(x=>x.s===k).map(chip).join('')}</div></div>`}).join('')+'</div>').join('');
+  $('seed').classList.toggle('hide',!(loaded&&L.length===0));
+}
+
+/* éditeur : rendu à part pour ne pas être écrasé par les mises à jour en direct */
+let edW=[];
+function openEditor(id,cat){
+  const it=id?items[id]:null;
+  editing={id:id||null};
+  edW=it?[...it.w]:(me>=0?[me]:[]);
+  $('ed').innerHTML=`<b>${it?'Modifier':'Nouvelle envie'}</b>
+<label for="e-t">Intitulé</label><input id="e-t" maxlength="80" value="${it?esc(it.t):''}" placeholder="Ex. : tarte au citron, marché de Noël…">
+<label for="e-c">Catégorie</label><select id="e-c">${CATS.map(([c,l])=>`<option value="${c}"${(it?it.c:cat)===c?' selected':''}>${l}</option>`).join('')}</select>
+<label>Pour qui</label><div class="who" id="e-w" style="margin:0"></div>
+<div class="row"><button class="pri" id="e-ok">Enregistrer</button><button id="e-no">Annuler</button></div>`;
+  drawW();$('ed').classList.remove('hide');$('e-t').focus();
+  $('ed').scrollIntoView({block:'nearest'});
+}
+function drawW(){$('e-w').innerHTML=PEOPLE.map((p,i)=>`<button class="pill" data-w="${i}" aria-pressed="${edW.includes(i)}">${esc(p)}</button>`).join('')}
+function closeEditor(){editing=null;$('ed').classList.add('hide');$('ed').innerHTML=''}
+
+$('ed').addEventListener('click',e=>{
+  const w=e.target.closest('[data-w]');
+  if(w){const i=+w.dataset.w;edW=edW.includes(i)?edW.filter(x=>x!==i):[...edW,i].sort();drawW();return}
+  if(e.target.id==='e-no'){closeEditor();return}
+  if(e.target.id==='e-ok'){
+    const t=$('e-t').value.trim().slice(0,80);
+    if(!t){$('e-t').focus();return}
+    const c=$('e-c').value==='act'?'act':'food';
+    if(editing.id){const it=items[editing.id];if(it)put(it.id,data(it,{t,c,w:edW}))}
+    else{const id='x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);put(id,{t,c,w:edW,s:'',by:me,at:Date.now()})}
+    sel=null;closeEditor();render();
+  }
+});
+
+document.addEventListener('click',e=>{
+  if(e.target.closest('#ed'))return;
+  const m=e.target.closest('[data-me]');
+  if(m){const i=+m.dataset.me;me=me===i?-1:i;try{localStorage.setItem('noel-me',String(me))}catch(x){}render();return}
+  const a=e.target.closest('[data-a]');
+  if(a&&sel&&items[sel]){
+    const it=items[sel],k=a.dataset.a;
+    if(k==='edit'){openEditor(it.id)}
+    else if(k==='unplace'){put(it.id,data(it,{s:''}));sel=null;render()}
+    else if(k==='del'){if(confirm('Supprimer « '+it.t+' » pour tout le monde ?'))remove(it.id)}
+    else if(k==='cancel'){sel=null;render()}
+    return;
+  }
+  const ad=e.target.closest('[data-add]');
+  if(ad){sel=null;render();openEditor(null,ad.dataset.add);return}
+  const i=e.target.closest('[data-i]'),s=e.target.closest('[data-s]');
+  if(s&&sel&&items[sel]&&!(i&&i.dataset.i===sel)){const it=items[sel];sel=null;put(it.id,data(it,{s:s.dataset.s}));return}
+  if(i){sel=sel===i.dataset.i?null:i.dataset.i;render()}
+});
+
+function summary(){
+  const L=list(),out=['Planning de Noël'];
+  DAYS.forEach((d,di)=>{const rows=d[2].map((s,si)=>{const l=L.filter(x=>x.s===di+'-'+si).map(x=>x.t);return l.length?'  '+s+' : '+l.join(' ; '):''}).filter(Boolean);
+    if(rows.length)out.push('',d[0]+(d[1]?' ('+d[1]+')':''),...rows)});
+  const left=L.filter(x=>!x.s).map(x=>x.t);
+  if(left.length)out.push('','Pas encore placé : '+left.join(' ; '));
+  return out.join('\n');
+}
+$('copy').addEventListener('click',async()=>{
+  const t=summary();let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){
+    const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(x){}ta.remove()}
+  $('copied').textContent=ok?'Planning copié. Colle-le dans un message.':'Copie impossible ici.';
+});
+$('seed').addEventListener('click',()=>{
+  SEED.forEach(([id,t,c,w],n)=>put(id,{t,c,w,s:'',by:-1,at:1000+n}));
+});
+
+async function connect(){
+  if(!firebaseConfig.projectId){setStatus('Page non configurée.',true);return}
+  try{
+    const V='10.12.2';
+    const A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),FS=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+    F=FS;db=FS.getFirestore(A.initializeApp(firebaseConfig,'planning'));
+    FS.onSnapshot(FS.collection(db,'envies'),snap=>{
+      const next={};
+      snap.forEach(d=>{const v=d.data();next[d.id]={id:d.id,t:String(v.t||''),c:v.c==='act'?'act':'food',w:Array.isArray(v.w)?v.w.filter(i=>Number.isInteger(i)&&i>=0&&i<PEOPLE.length):[],s:String(v.s||''),by:Number.isInteger(v.by)?v.by:-1,at:+v.at||0}});
+      items=next;loaded=true;if(sel&&!items[sel])sel=null;
+      setStatus('Synchronisé en direct · '+Object.keys(items).length+' envies');render();
+    },err=>setStatus(err.code==='permission-denied'?'Lecture refusée : publie les nouvelles règles Firestore (voir le pas à pas).':'Connexion impossible : '+(err.code||err.message),true));
+  }catch(e){setStatus('Connexion impossible : '+(e.code||e.message),true)}
+}
+render();
+connect();
+</script>
+</body>
+</html>
